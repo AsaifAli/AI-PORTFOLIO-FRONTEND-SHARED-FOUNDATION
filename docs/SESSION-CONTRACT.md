@@ -77,3 +77,10 @@ The current allowlists expose:
 Missing, expired, replayed, revoked or invalid project sessions fail closed. Wrong-project handoffs and owner-scope mismatches are rejected. Gateway/session-store failure returns a non-success response; the proxy never downgrades a failed authenticated request to anonymous access. Redirects from Gateway or product upstreams are rejected. Oversized requests and rate-limited requests are bounded and surfaced without leaking upstream credentials.
 
 Logs must not contain provider keys, handoff codes, Gateway JWTs, app cookies, prompts, uploaded documents, or model output.
+
+
+## Signed workspace identity assertion limitation
+
+The Gateway's current `studio-workspace-v1` HMAC assertion binds the client-record UUID and timestamp and is accepted within a 60-second clock-skew window. It is server-to-server and must remain secret from browser code. It is not nonce-bound: a captured valid assertion can be replayed within that short window and will resolve to the same stable workspace owner scope.
+
+This does not expose another workspace's owner scope, but it can mint an additional short-lived session for that same workspace if the signed assertion is obtained. A one-time nonce/request ID would close this replay path, but requires a coordinated change in the Studio Worker that produces the assertion and the Gateway that consumes it. The current six-repository change deliberately does not break the external Studio integration by requiring a field that it does not yet send.
