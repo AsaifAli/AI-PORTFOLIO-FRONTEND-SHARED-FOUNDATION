@@ -16,3 +16,7 @@
 - `packages/workflow`: shared workflow/status primitives.
 
 EvidenceFlow has no frontend app directory; its API contract is documented by the LangGraph-RAG OpenAPI schema and exposed through the Studio same-origin proxy. Product-specific frontend behavior for active UI workspaces remains in `apps/<product>/`. The Studio server owns the fixed upstream origins and the route allowlists; browser code never chooses a backend host or receives a reusable Gateway bearer token.
+
+## Deferred product directories
+
+The repository also contains `apps/legacylens/` and `apps/webqa/` source directories and the shared `ProductId` type includes those identifiers. They are not listed in the root npm workspace, test, typecheck, or production-build scripts. Treat them as deferred source/prototype surfaces, not active authenticated Studio workspaces. Do not include them in the rollout acceptance count until they are deliberately added to the workspace/build contract and integrated with the Studio proxy and session flows.

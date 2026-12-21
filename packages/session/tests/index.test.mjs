@@ -78,3 +78,28 @@ test("bootstraps a same-origin cookie session only after removing the one-time c
     else globalThis.document = previousDocument;
   }
 });
+
+
+test("rejects duplicate handoff parameters rather than selecting one", () => {
+  const code = "Abcdefghijklmnopqrstuvwxyz123456";
+  const parsed = parseHandoffLocation(
+    "/workspace/apps/quotesense",
+    `?portfolio_llm_handoff=${code}&portfolio_llm_handoff=${code}`,
+  );
+  assert.equal(parsed.changed, true);
+  assert.equal(parsed.invalidCode, true);
+  assert.equal(parsed.code, "");
+  assert.equal(parsed.cleanUrl, "/workspace/apps/quotesense");
+});
+
+
+test("rejects a handoff URL that mixes the new code with the legacy bearer parameter", () => {
+  const code = "Abcdefghijklmnopqrstuvwxyz123456";
+  const parsed = parseHandoffLocation(
+    "/workspace/apps/flowpilot",
+    `?portfolio_llm_handoff=${code}&portfolio_llm_session=legacy-token`,
+  );
+  assert.equal(parsed.legacyLink, true);
+  assert.equal(parsed.code, "");
+  assert.equal(parsed.cleanUrl, "/workspace/apps/flowpilot");
+});
