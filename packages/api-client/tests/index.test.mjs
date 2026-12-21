@@ -82,3 +82,32 @@ test("API client rejects request paths that are not same-origin paths", async ()
   await assert.rejects(() => client.get("https://api.example.test/private"), /same-origin path/);
   await assert.rejects(() => client.get("//api.example.test/private"), /same-origin path/);
 });
+
+
+test("same-origin API client preserves Idempotency-Key while stripping bearer headers", async () => {
+  let requestHeaders;
+  const client = createApiClient("/api/workspace/apps/flowpilot", {
+    fetcher: async (_url, init) => {
+      requestHeaders = new Headers(init.headers);
+      return new Response(JSON.stringify({ run_id: "run-1" }), {
+        status: 202,
+        headers: { "Content-Type": "application/json" },
+      });
+    },
+  });
+
+  const result = await client.request("/api/v1/runs", {
+    method: "POST",
+    headers: {
+      "Idempotency-Key": "flowpilot-test-key-0001",
+      Authorization: "Bearer must-be-stripped",
+      "X-LLM-Gateway-Token": "must-be-stripped",
+    },
+    body: JSON.stringify({ workflow: "content", payload: {} }),
+  });
+
+  assert.deepEqual(result, { run_id: "run-1" });
+  assert.equal(requestHeaders.get("Idempotency-Key"), "flowpilot-test-key-0001");
+  assert.equal(requestHeaders.get("Authorization"), null);
+  assert.equal(requestHeaders.get("X-LLM-Gateway-Token"), null);
+});

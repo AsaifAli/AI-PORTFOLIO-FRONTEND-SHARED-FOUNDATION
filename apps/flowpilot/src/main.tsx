@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { createApiClient } from "@portfolio/api-client";
 import { bootstrapSession, revokeSession, type SessionMetadata } from "@portfolio/session";
@@ -259,6 +259,9 @@ function App() {
   const [runSearch, setRunSearch] = useState("");
   const [runStatusFilter, setRunStatusFilter] = useState("all");
   const [apiHealthy, setApiHealthy] = useState(false);
+  // Reuse the same key for a retry of an uncertain launch response. A new
+  // workflow submission gets a new key, even when the payload is identical.
+  const pendingLaunchRef = useRef<{ fingerprint: string; key: string } | null>(null);
 
   const refresh = useCallback(async () => {
     const [workflowData, runData, approvalData] = await Promise.all([
@@ -345,7 +348,21 @@ function App() {
     if (busy || !session.active) return;
     setBusy(true); setError(""); setNotice("");
     try {
-      const result = await api.post<RunRecord>("/api/v1/runs", { workflow, payload });
+      const fingerprint = JSON.stringify({ workflow, payload });
+      if (!pendingLaunchRef.current || pendingLaunchRef.current.fingerprint !== fingerprint) {
+        pendingLaunchRef.current = {
+          fingerprint,
+          key: crypto.randomUUID(),
+        };
+      }
+      const result = await api.request<RunRecord>("/api/v1/runs", {
+        method: "POST",
+        headers: { "Idempotency-Key": pendingLaunchRef.current.key },
+        body: JSON.stringify({ workflow, payload }),
+      });
+      // Clear only after the control plane acknowledges the created/reused run.
+      // On a timeout, transport error or 5xx, the same submission keeps its key.
+      pendingLaunchRef.current = null;
       setSelectedRun(result);
       setNotice(`Run ${result.run_id.slice(0, 8)} accepted by the FlowPilot control plane.`);
       await refresh();

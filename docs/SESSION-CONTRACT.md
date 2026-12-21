@@ -52,6 +52,7 @@ Session exchange and revocation reject cross-origin requests. Session-bearing re
 - Browser code never reads or attaches the Gateway JWT. The shared API client strips caller-supplied `Authorization`, `X-LLM-Gateway-Token`, and `Proxy-Authorization` headers.
 - The Studio route handler resolves the exact app and path from a closed allowlist, reads that app's HttpOnly cookie server-side, then injects `X-LLM-Gateway-Token` on the server-to-server request only when that route requires BYOK.
 - The Studio does not forward the browser's Cookie or Authorization headers to product services.
+- For FlowPilot `POST /api/v1/runs`, the Studio proxy must forward the optional non-secret `Idempotency-Key` header unchanged after enforcing the API's 8–128 character safe-character validation. Do not forward arbitrary browser headers; this is a narrowly allowlisted application header.
 - Product APIs validate the Gateway project token and owner scope before performing owner-scoped operations. QuoteSense requires the token for quotation analysis; FlowPilot requires it for all exposed workflow/run/approval operations.
 - The Evaluation Harness proxy is GET-only. It exposes only health, quality and aggregate application-summary endpoints. It does not expose evaluation replay triggers or event ingestion to client browsers.
 
@@ -61,7 +62,7 @@ The Studio routes are a closed application proxy, not a general URL forwarder. U
 
 The current allowlists expose:
 - QuoteSense: health reads and `POST /api/v1/analyses`;
-- FlowPilot: workflow/approval reads, run list/create/read, and explicit pause/resume/stop/approval actions;
+- FlowPilot: workflow/approval reads, run list/create/read, and explicit pause/resume/stop/approval actions (run creation may include the validated `Idempotency-Key` header);
 - Engineering Assurance: GET-only health, quality and aggregate application summary.
 
 ## URL and browser-storage rules
