@@ -14,3 +14,26 @@ The shared React workspaces are already implemented in this repository and pinne
 10. Keep the current product UIs and independent backends intact as rollback paths. Remove or redirect an old UI only in a separate, product-specific change after parity and rollback tests pass.
 
 The shared frontend does not own product data, authentication policy, provider credentials, queues or application business logic. Each backend remains authoritative for its own domain and access checks.
+## Coordinated remediation verification — 22 December 2026
+
+Latest code-bearing commit: `62fef9c9e6a4b6637c58f7f6110615f402757d5e`. The subsequent session-contract commit records the external assertion replay limitation.
+
+Latest inspected GitHub Actions run: [Frontend CI 50876708451](https://github.com/AsaifAli/AI-PORTFOLIO-FRONTEND-SHARED-FOUNDATION/actions/runs/50876708451), successful.
+
+- Lint: passed.
+- Workspace tests: **74 passed** across six suites.
+- Dependency audit gate for high/critical npm advisories: passed.
+- Typecheck: passed.
+- Production builds for the three active workspaces: passed.
+
+The vulnerable npm lock entries identified by the new CI audit gate were updated within existing major-version ranges: Vite, cross-spawn, brace-expansion, js-yaml and source-map-js. The CI audit now fails on any high/critical advisory rather than merely printing the npm install summary.
+
+The shared session/API-client tests now cover duplicate/mixed handoff parameters, URL scrubbing, split CRLF/multiline SSE frames, in-band stream errors, reader cancellation and AbortSignal propagation.
+
+## Remaining external acceptance gates
+
+1. Authenticated browser tests must run against the actual Studio Worker and same-origin API proxy. The Studio Worker is outside this repository and was not modified in this pass.
+2. Test client switching, cookie path isolation, sign-out, revocation, revoked in-flight streams and upstream error handling in the deployed browser flow.
+3. Keep the workspace rollout flag off until the authenticated browser checklist and backend synthetic journeys pass.
+4. LegacyLens and WebQA directories/types remain deferred and are not active root workspace builds/tests.
+5. The Gateway workspace assertion has a documented 60-second replay window; closing it needs a coordinated Studio Worker + Gateway nonce protocol change.
