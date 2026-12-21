@@ -567,5 +567,26 @@ export function toComparisonCsv(result: QuoteAnalysis): string {
       String(item.status || ""),
     ]);
   }
-  return rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
+
+  rows.push([]);
+  rows.push(["FIELD-LEVEL SOURCE EVIDENCE"]);
+  rows.push(["Supplier", "Quotation source", "Field", "Evidence source", "Location", "Excerpt"]);
+  for (const quote of getAnalysisView(result).quotations) {
+    const mapping = typeof quote.field_evidence === "object" && quote.field_evidence !== null
+      ? quote.field_evidence as Record<string, unknown>
+      : {};
+    for (const [field, rawReferences] of Object.entries(mapping)) {
+      for (const reference of asRecords(rawReferences)) {
+        rows.push([
+          String(quote.supplier || quote.vendor || ""),
+          String(quote.source_document || ""),
+          field,
+          String(reference.source || ""),
+          String(reference.location || ""),
+          String(reference.excerpt || ""),
+        ]);
+      }
+    }
+  }
+  return rows.map((row) => row.map(csvCell).join("\r\n"));
 }
