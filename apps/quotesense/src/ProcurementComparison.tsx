@@ -128,16 +128,12 @@ export function ProcurementComparison({
         {suppliers.length < 2 ? <Notice tone="warning">Only one quotation was extracted. Upload another supplier quotation to make a meaningful comparison.</Notice> : null}
       </Panel>
 
-      {suppliers.some((supplier) => {
-        const mapping = supplier.field_evidence;
-        return typeof mapping === "object" && mapping !== null
-          && Object.values(mapping as Record<string, unknown>).some((value) => asRecords(value).length > 0);
-      }) ? (
+      {suppliers.length ? (
         <section className="panel field-evidence-panel">
           <div className="panel-head">
             <div>
               <h2>Field-level source evidence</h2>
-              <p>Open a field to inspect the exact document passage linked to its extracted value.</p>
+              <p>Open a field to inspect the document passage linked to its extracted value. Missing references remain unverified and require manual source review.</p>
             </div>
           </div>
           <div className="field-evidence-grid">
