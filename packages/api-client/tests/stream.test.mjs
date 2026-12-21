@@ -1,4 +1,4 @@
-/* global Response, Headers, FormData, Blob, ReadableStream, TextEncoder */
+/* global Response, Headers, FormData, Blob, ReadableStream, TextEncoder, AbortController */
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createApiClient } from "../src/index.ts";
