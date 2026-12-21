@@ -204,3 +204,33 @@ test("keeps material field-level source references with the matching supplier co
     { source: "alpha.pdf", location: "page 2", excerpt: "Grand Total ₹100" },
   );
 });
+
+
+test("detailed procurement export retains field-level source excerpts", () => {
+  const csv = toComparisonCsv({
+    quotations: [{
+      supplier: "Alpha",
+      source_document: "alpha.pdf",
+      currency: "INR",
+      total_cost: 100,
+      field_evidence: {
+        total_cost: [{
+          source: "alpha.pdf",
+          location: "page 2",
+          excerpt: "Grand Total ₹100",
+        }],
+        "line_items[0].unit_price": [{
+          source: "alpha.pdf",
+          location: "page 3 / table 1",
+          excerpt: "Industrial printer | Rate ₹40,000",
+        }],
+      },
+    }],
+    scores: [],
+  });
+  assert.match(csv, /FIELD-LEVEL SOURCE EVIDENCE/);
+  assert.match(csv, /total_cost/);
+  assert.match(csv, /Grand Total ₹100/);
+  assert.match(csv, /line_items\[0\]\.unit_price/);
+  assert.match(csv, /page 3 \/ table 1/);
+});
