@@ -361,6 +361,26 @@ export function getProcurementComparison(result: QuoteAnalysis) {
     });
   }
 
+  suppliers = suppliers.map((supplier) => {
+    const supplierName = String(supplier.supplier || "").trim().toLowerCase();
+    const sourceDocument = String(supplier.source_document || "").trim().toLowerCase();
+    const matchingQuote = view.quotations.find((quote) => (
+      String(quote.supplier || quote.vendor || "").trim().toLowerCase() === supplierName
+      && (!sourceDocument || !quote.source_document
+        || String(quote.source_document).trim().toLowerCase() === sourceDocument)
+    )) || view.quotations.find((quote) => (
+      String(quote.supplier || quote.vendor || "").trim().toLowerCase() === supplierName
+    ));
+    const currentEvidence = supplier.field_evidence;
+    const currentHasReferences = typeof currentEvidence === "object"
+      && currentEvidence !== null
+      && Object.keys(currentEvidence).length > 0;
+    return {
+      ...supplier,
+      field_evidence: currentHasReferences ? currentEvidence : matchingQuote?.field_evidence || {},
+    };
+  });
+
   const scoreBySupplier = new Map(view.scores.map((score) => [
     String(score.supplier || "").trim().toLowerCase(),
     score,
