@@ -173,3 +173,34 @@ test("fallback item comparison computes unit-price ranges only when currency and
   assert.equal(cable.lowest_unit_price, 10);
   assert.equal(cable.highest_unit_price, 12);
 });
+
+
+test("keeps material field-level source references with the matching supplier comparison row", () => {
+  const result = {
+    quotations: [{
+      supplier: "Alpha",
+      source_document: "alpha.pdf",
+      currency: "INR",
+      total_cost: 100,
+      field_evidence: {
+        total_cost: [{
+          source: "alpha.pdf",
+          location: "page 2",
+          excerpt: "Grand Total ₹100",
+        }],
+        subtotal: [{
+          source: "alpha.pdf",
+          location: "page 2",
+          excerpt: "Subtotal ₹90",
+        }],
+      },
+    }],
+    scores: [],
+  };
+
+  const comparison = getProcurementComparison(result);
+  assert.deepEqual(
+    comparison.suppliers[0]?.field_evidence?.total_cost?.[0],
+    { source: "alpha.pdf", location: "page 2", excerpt: "Grand Total ₹100" },
+  );
+});
