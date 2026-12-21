@@ -588,5 +588,5 @@ export function toComparisonCsv(result: QuoteAnalysis): string {
       }
     }
   }
-  return rows.map((row) => row.map(csvCell).join("\r\n"));
+  return rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
 }
