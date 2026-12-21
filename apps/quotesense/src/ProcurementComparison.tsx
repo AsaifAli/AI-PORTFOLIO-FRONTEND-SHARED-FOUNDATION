@@ -128,6 +128,51 @@ export function ProcurementComparison({
         {suppliers.length < 2 ? <Notice tone="warning">Only one quotation was extracted. Upload another supplier quotation to make a meaningful comparison.</Notice> : null}
       </Panel>
 
+      {suppliers.some((supplier) => {
+        const mapping = supplier.field_evidence;
+        return typeof mapping === "object" && mapping !== null
+          && Object.values(mapping as Record<string, unknown>).some((value) => asRecords(value).length > 0);
+      }) ? (
+        <section className="panel field-evidence-panel">
+          <div className="panel-head">
+            <div>
+              <h2>Field-level source evidence</h2>
+              <p>Open a field to inspect the exact document passage linked to its extracted value.</p>
+            </div>
+          </div>
+          <div className="field-evidence-grid">
+            {suppliers.map((supplier, supplierIndex) => {
+              const mapping = typeof supplier.field_evidence === "object" && supplier.field_evidence !== null
+                ? supplier.field_evidence as Record<string, unknown>
+                : {};
+              const fields = Object.entries(mapping)
+                .map(([field, raw]) => ({ field, references: asRecords(raw) }))
+                .filter((item) => item.references.length > 0);
+              return (
+                <section className="field-evidence-card" key={`field-evidence-${String(supplier.supplier)}-${supplierIndex}`}>
+                  <h3>{String(supplier.supplier || `Supplier ${supplierIndex + 1}`)}</h3>
+                  {fields.length ? fields.map(({ field, references }) => (
+                    <details className="field-evidence-item" key={field}>
+                      <summary>{field.replace(/_/g, " ")}</summary>
+                      {references.map((reference, referenceIndex) => (
+                        <article className="field-evidence-reference" key={`${field}-${referenceIndex}`}>
+                          <div>
+                            <strong>{String(reference.source || "Source document")}</strong>
+                            <small>{String(reference.location || "Location not recorded")}</small>
+                          </div>
+                          <p>{String(reference.excerpt || "No excerpt available.")}</p>
+                        </article>
+                      ))}
+                    </details>
+                  )) : <p className="field-evidence-empty">No material field values were positively matched to the captured source excerpts.</p>}
+                </section>
+              );
+            })}
+          </div>
+          <p className="field-evidence-note">A missing reference means the extracted value was not positively matched within the captured source passages. It does not prove the original quotation omitted the value; review the source document when a reference is unavailable.</p>
+        </section>
+      ) : null}
+
       {result.market ? (() => {
         const market = result.market as QuoteRecord;
         const insight = typeof market.insights === "object" && market.insights !== null && !Array.isArray(market.insights)
