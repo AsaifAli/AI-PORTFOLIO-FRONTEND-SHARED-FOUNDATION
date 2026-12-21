@@ -35,6 +35,26 @@ jobs:
       - name: Workspace tests
         run: npm run test:workspace
 
+      - name: Dependency security audit
+        run: |
+          npm audit --json > npm-audit.json || audit_status=$?
+          node --input-type=commonjs -e '
+            const fs = require("node:fs");
+            const audit = JSON.parse(fs.readFileSync("npm-audit.json", "utf8"));
+            const vulnerabilities = audit.vulnerabilities || {};
+            const blocking = Object.entries(vulnerabilities)
+              .filter(([, item]) => ["high", "critical"].includes(item.severity))
+              .map(([name, item]) => ({
+                name,
+                severity: item.severity,
+                direct: item.isDirect,
+                range: item.range,
+                fixAvailable: item.fixAvailable,
+              }));
+            console.log(JSON.stringify({high_or_critical: blocking}, null, 2));
+            if (blocking.length) process.exit(1);
+          '
+
       - name: Typecheck
         run: npm run typecheck
 
