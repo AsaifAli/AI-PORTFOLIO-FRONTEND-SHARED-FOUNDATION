@@ -16,7 +16,10 @@ The shared React workspaces are already implemented in this repository and pinne
 The shared frontend does not own product data, authentication policy, provider credentials, queues or application business logic. Each backend remains authoritative for its own domain and access checks.
 ## Coordinated remediation verification — 22 December 2026
 
-Latest code-bearing commit: `62fef9c9e6a4b6637c58f7f6110615f402757d5e`. The subsequent session-contract commit records the external assertion replay limitation.
+Latest verified code commit: `7831f52e9be68479def5f1d2238909a5b632c6d8`. The subsequent session-contract commit records the external assertion replay limitation.
+
+Latest code-bearing commit: `7831f52e9be68479def5f1d2238909a5b632c6d8` (FlowPilot launches now send a retry-stable `Idempotency-Key`).
+CI result for that commit: all six workspace test suites passed (**74 tests** total), along with lint, dependency security audit, typecheck and production build. See [CI run 50878552168](https://github.com/AsaifAli/AI-PORTFOLIO-FRONTEND-SHARED-FOUNDATION/actions/runs/50878552168).
 
 Latest inspected GitHub Actions run: [Frontend CI 50876708451](https://github.com/AsaifAli/AI-PORTFOLIO-FRONTEND-SHARED-FOUNDATION/actions/runs/50876708451), successful.
 
