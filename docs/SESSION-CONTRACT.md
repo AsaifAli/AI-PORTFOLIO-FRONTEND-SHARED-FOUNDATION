@@ -81,8 +81,8 @@ Missing, expired, replayed, revoked or invalid project sessions fail closed. Wro
 Logs must not contain provider keys, handoff codes, Gateway JWTs, app cookies, prompts, uploaded documents, or model output.
 
 
-## Signed workspace identity assertion limitation
+## Signed workspace identity assertion and compatibility window
 
-The Gateway's current `studio-workspace-v1` HMAC assertion binds the client-record UUID and timestamp and is accepted within a 60-second clock-skew window. It is server-to-server and must remain secret from browser code. It is not nonce-bound: a captured valid assertion can be replayed within that short window and will resolve to the same stable workspace owner scope.
+The current Studio Worker source emits `studio-workspace-v2` assertions. The HMAC binds the normalized workspace client UUID, a Unix timestamp, and a fresh 192-bit nonce. The Worker sends the nonce only in the server-to-server `X-Studio-Workspace-Nonce` header; it is never exposed to browser code. The Gateway verifies the signature and 60-second clock-skew window, then atomically consumes the nonce in its existing session store before creating a portfolio session or exchanging a project handoff. Reuse is rejected, and a configured session-store outage fails closed.
 
-This does not expose another workspace's owner scope, but it can mint an additional short-lived session for that same workspace if the signed assertion is obtained. A one-time nonce/request ID would close this replay path, but requires a coordinated change in the Studio Worker that produces the assertion and the Gateway that consumes it. The current six-repository change deliberately does not break the external Studio integration by requiring a field that it does not yet send.
+The Gateway temporarily accepts `studio-workspace-v1` assertions for rolling-deployment compatibility. V1 has no nonce and remains replayable within its timestamp window. The source producer now emits v2, but the deployed Worker rollout must be confirmed before v1 acceptance is removed. Keep v1 compatibility until that deployment check is recorded; do not treat source-level v2 support as proof that every deployed instance has upgraded.
