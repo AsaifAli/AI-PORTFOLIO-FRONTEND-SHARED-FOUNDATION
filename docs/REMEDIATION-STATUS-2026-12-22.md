@@ -25,7 +25,7 @@ All changes were committed directly to `main`. No paid model/provider calls or n
 
 ### QuoteSense — `quotation-analyzer`
 
-- Field-level source evidence is retained in analysis results, displayed in the Streamlit fallback and exported as a machine-readable CSV field plus a dedicated Excel `Field Evidence` sheet.
+- Field-level source evidence is retained in analysis results, rendered in the active React workspace's detailed `ProcurementComparison` panel and in the Streamlit fallback, and exported as a machine-readable CSV field plus a dedicated Excel `Field Evidence` sheet. The separate React `Source evidence` tab continues to show document-level excerpts.
 - Analysis and SSE requests propagate the Studio request correlation ID into run and evaluation telemetry.
 - The Studio proxy contract explicitly permits `POST /api/v1/analyses/stream`, preserving SSE behavior rather than restricting the React workspace to JSON analysis only.
 
