@@ -51,7 +51,7 @@ All six scoped-repository changes were committed directly to `main`. The Studio 
 | EvidenceFlow | `dccc86e0e50dafeb5b9815f54eafa4209e967e07` | [50976401187](https://github.com/AsaifAli/LangGraph-RAG/actions/runs/50976401187) | **234 passed**, 0 failed; 22 warnings |
 | QuoteSense | `0e51cea0b722673c230f1e510a425f139fadf386` | [50976840085](https://github.com/AsaifAli/quotation-analyzer/actions/runs/50976840085) | **120 passed**, 0 failed |
 | Portfolio LLM Gateway | `97c19584ac21c1d021bdd0b3291130707dbaff4d` | [50976341377](https://github.com/AsaifAli/shared-Portfolio-LLM-Gateway/actions/runs/50976341377) | **130 passed**, 0 failed, 1 skipped; keyed JWT rotation and legacy compatibility tests pass |
-| Frontend Foundation | `e29aa5cca91acde32782587368a5a051dd7e43ac` | [50976413099](https://github.com/AsaifAli/AI-PORTFOLIO-FRONTEND-SHARED-FOUNDATION/actions/runs/50976413099) | **77 workspace tests passed**, 0 failed; lint, typecheck and production build passed; 8 moderate npm advisories remain |
+| Frontend Foundation | `4e1483fdf2ae1c942eb8089b8837347273ab2add` | [50980654664](https://github.com/AsaifAli/AI-PORTFOLIO-FRONTEND-SHARED-FOUNDATION/actions/runs/50980654664) | **77 workspace tests passed**, 0 failed; lint, typecheck and production build passed; 8 moderate npm advisories remain |
 
 The Frontend workflow reported 8 moderate npm advisories. Its configured gate blocks high/critical advisories; the moderate findings remain visible and are not being represented as zero vulnerabilities.
 
@@ -194,3 +194,16 @@ Both connected QStash regions (`eu` and `us`) are on the free plan, have no paid
 - P2-06 durable DB/backup: **DATABASE EXISTS; RESTORE NOT VERIFIED** — Supabase project is healthy and contains Harness data, but no isolated backup/restore drill has been completed.
 
 No paid model/provider calls, new paid database, new hosted infrastructure or production secret rotation were enabled. The portfolio now has current code deployed across all five active Render APIs and a v2-compatible Studio/Gateway deployment pair, but remains **not production-accepted** until the positive authenticated journeys, fresh telemetry, restore drill, QuoteSense deployment policy, GitHub release governance and Studio CI runner are resolved.
+
+
+## Harness schema privilege and migration-registry follow-up — 22 December 2026
+
+Additional read-only checks against Supabase project `dmickfhrogvmpzigxwqn` confirmed:
+
+- All 13 base tables in schema `harness` have PostgreSQL RLS disabled and no policies.
+- The `harness` schema has no `USAGE` grant for `anon`, `authenticated` or `service_role`; those roles also have no `SELECT` or `INSERT` privilege on `harness.application_events`. The database owner role is the only checked role with access.
+- Therefore the current `harness` schema is private at the PostgreSQL grant boundary and is not directly reachable by the public Supabase Data API roles. RLS-off here is not being treated as a public data exposure, but it remains a database-level defense-in-depth consideration if the schema's exposure or grants are changed later.
+- The Supabase `list_migrations` endpoint returned an empty migration list even though the tables exist. The schema's provenance is not represented in that Supabase migration registry; identify its canonical provisioning/migration mechanism before making schema changes or attempting recovery.
+- The application event table contains 43 rows across three projects; latest timestamp remains 28 November 2026. This is persistence evidence for historical producer events, not fresh post-deployment telemetry acceptance.
+
+Do not enable RLS blindly on this service-owner schema: that could break the API's intended direct database access. First establish the actual Render database role, canonical migration owner and schema exposure contract. Reassess policies if application code changes to use Supabase `anon`/`authenticated` APIs or if the `harness` schema is added to PostgREST's exposed schemas.
