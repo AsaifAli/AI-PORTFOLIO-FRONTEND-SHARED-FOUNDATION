@@ -131,3 +131,66 @@ This table is the current acceptance register and supersedes earlier provisional
 7. All six repositories have unprotected `main` branches. The owner must decide whether to configure required checks; no branch protection was changed in this pass.
 
 No repository or service is `PRODUCTION_ACCEPTED` by this evidence. CI green is not equivalent to deployed integration acceptance.
+
+## Post-deployment verification update — 22 December 2026, 05:23 UTC
+
+This section supersedes the pre-deployment blockers in the earlier Render and Gateway paragraphs above. All five active Render API services have now been deployed to the exact current repository `main` SHAs. The legacy QuoteSense Streamlit service was deliberately left suspended.
+
+### Render deployed SHA confirmation
+
+| Service | Render service ID | Live commit SHA | Deploy ID | Health result |
+|---|---|---|---|---|
+| Portfolio LLM Gateway | `srv-d9vljt7mal7c73fs3glg` | `97c19584ac21c1d021bdd0b3291130707dbaff4d` | `dep-dcl0fa29lscs73aqukqg` | HTTP 200, `{"status":"ok","service":"Portfolio LLM Gateway"}` |
+| FlowPilot | `srv-d9ut4m2jobas73bnlk2g` | `7c67535ea6f4a34ec73c89ff8e008a9e6a2a49f8` | `dep-dcl0fpa9lscs73ar0f3g` | HTTP 200, `demo_mode=false`, `execution_mode=embedded_rq_worker` |
+| EvidenceFlow | `srv-da1np0jl550s739bfubg` | `dccc86e0e50dafeb5b9815f54eafa4209e967e07` | `dep-dcl0fpq9lscs73ar0ibg` | HTTP 200, workspace store and checkpointer ready |
+| Evaluation Harness | `srv-daoh9nqd0e5s73899tdg` | `0e2c0b288b899f082896b20bc55a655f60dbafcb` | `dep-dcl0fqi9lscs73ar0li0` | HTTP 200, version 4.0.0 |
+| QuoteSense FastAPI | `srv-dc4ds17f3r2c73b2u59g` | `0e51cea0b722673c230f1e510a425f139fadf386` | `dep-dcl07aka7nms73dq1g20` | HTTP 200, provider `openai` |
+
+The QuoteSense endpoint initially returned a Render startup page/503 while its free instance was waking; a later live fetch returned HTTP 200. All deploy IDs above were re-read from Render and had terminal status `live` on the expected SHA.
+
+### Studio v2 ↔ Gateway v2 deployment compatibility
+
+- Cloudflare's active `studio` Worker remains on deployment `1f377ddf-7069-41c5-bcbb-1a52523d5e05`, 100% on version `d5f2dea3-370b-4127-9887-861f9d89e020`, corresponding to the Studio source that emits v2 nonce-bound workspace identity assertions.
+- The Render Gateway is now live on current `main` commit `97c19584ac21c1d021bdd0b3291130707dbaff4d`, which implements the v2 nonce consumer and retains v1 only for the compatibility overlap.
+- The former producer/consumer version mismatch is therefore resolved at the deployment-SHA level. A successful authenticated Studio sign-in → Gateway exchange → app cookie → revocation journey has **not** been executed in this pass; source/deployment compatibility is not equivalent to positive authenticated E2E acceptance.
+
+### Live unauthenticated boundary checks
+
+A read-only live fetch of `/workspace` redirected to the Studio sign-in page. Unauthenticated calls to the Studio BFF routes for FlowPilot run listing, EvidenceFlow documents and QuoteSense health each returned HTTP 401 with `A valid client workspace session is required.` This verifies the unauthenticated boundary for those routes. It does not test valid credentials, workspace switching, per-app cookie isolation, session expiry or revocation.
+
+### Harness Supabase persistence inspection
+
+The connected Supabase project `ai-engineering-evaluation-harness` (`dmickfhrogvmpzigxwqn`) reports `ACTIVE_HEALTHY` on PostgreSQL 17.6.1.166 in `ap-south-1`. It contains the `harness` schema and the expected event/evaluation tables, including `application_events`, `ai_quality_runs`, `evaluation_runs`, `approvals`, `audit_events`, `traces`, and related registry tables.
+
+Read-only inspection found:
+- `harness.application_events`: 43 estimated live rows.
+- `harness.ai_quality_runs`, `evaluation_runs`, `experiment_runs`, `audit_events` and other Harness tables had zero estimated live rows at the time of inspection.
+- All 43 event records were historical (latest observed event timestamp was 28 November 2026); no new synthetic event from the post-deployment services was found on 22 December.
+- Supabase security and health critical-severity issue queries returned no findings. The broader performance inspection also exposed informational findings in the separate `n8n` schema; those were not altered because they are not Harness tables and changing them would be unrelated and potentially disruptive.
+
+The Supabase project is a real durable database target; the previous wording that implied there was no hosted PostgreSQL anywhere was inaccurate. However, the Render workspace has no Render Postgres instance, and no backup/restore drill was performed. The connected Supabase toolset does not expose a backup-export/restore validation workflow in this pass. An active project and existing rows do not prove PITR/backup restoration or application-level recovery. Do not mark restore accepted until an isolated recoverable backup/branch and a restore test are completed.
+
+### QStash / queue evidence
+
+Both connected QStash regions (`eu` and `us`) are on the free plan, have no paid Prod Pack enabled, zero daily QStash requests/billing for the dates returned, empty QStash delivery logs, and empty DLQs. FlowPilot's live health response explicitly reports `execution_mode=embedded_rq_worker`; the current live path is embedded RQ, not an exercised QStash queue. QStash delivery recovery therefore remains code-tested but not live-acceptance-tested. No message replay or QStash schedule mutation was performed.
+
+### Remaining release gates after deployment
+
+1. **Authenticated positive E2E:** sign in with an authorized client account, connect the user's BYOK provider session, and verify app switching/revocation, FlowPilot create/approve/stop, EvidenceFlow upload/retrieve/citations/delete, QuoteSense multipart/SSE and Harness dashboard hydration. Only the unauthenticated 401 boundary was tested. The browser automation session was unavailable due to its concurrent-job limit, and no user credentials/session were supplied to the tools.
+2. **Synthetic telemetry:** send one content-free, authenticated synthetic event from each live producer and confirm new rows in Supabase plus authenticated dashboard hydration. Current stored data is historical and does not meet this acceptance.
+3. **Backup/restore:** verify the Supabase project's configured backup/PITR coverage with the owner, create or use an isolated restore target, restore it, and validate Harness application queries. No new database/branch was created because the available option may incur cost and a restore operation must not risk the active project.
+4. **QuoteSense deploy policy:** the repository `render.yaml` requests `autoDeployTrigger: checksPass`, but the existing Render FastAPI service still reports `autoDeployTrigger=commit`. Its current commit was deployed successfully after CI was green, but the live auto-deploy policy remains out of sync. The connected Render actions did not expose an update-service setting for this property; the existing service's Settings/Blueprint configuration must be updated by an account operator.
+5. **GitHub branch protection:** all six scoped repositories still report `main.protected=false`. The available GitHub connector exposes branch-protection reads but no ruleset/branch-protection write action. Required checks must be enabled by an account owner with GitHub administration rights. Direct-to-main remains the current working model until the owner makes that governance change.
+6. **Studio CI runner:** Studio workflow `50973822995` was retried (attempt 3) and still ended as failure with no step records returned. The job logs endpoint returned a missing blob and the step endpoint returned an empty step list. No lint/typecheck/build failure can be asserted from this evidence; runner/workflow execution is still unresolved.
+7. **QStash and external side effects:** QStash is not currently exercised in production (zero usage in both connected regions). Keep the conservative rule that claimed messages are not blindly replayed until authoritative delivery reconciliation is available.
+
+### Final disposition update
+
+- P1-04 Gateway identity/handoff: **CURRENT CODE DEPLOYED ON BOTH SIDES; AUTHENTICATED E2E STILL OPEN**.
+- P1-05 telemetry: **PARTIAL** — persistent Harness Supabase project exists and old telemetry rows are present; fresh producer events and dashboard hydration still need acceptance.
+- P1-06 authenticated browser E2E: **PARTIAL / EXTERNAL** — unauthenticated protection verified, positive sign-in/application journeys not run.
+- P1-10 release governance: **PARTIAL** — all services deployed on current heads; GitHub `main` unprotected and QuoteSense's live auto-deploy trigger is still `commit`.
+- P2-02 workspace assertion replay: **PRODUCER AND CONSUMER DEPLOYED; POSITIVE AUTHENTICATED REPLAY TEST STILL OPEN**.
+- P2-06 durable DB/backup: **DATABASE EXISTS; RESTORE NOT VERIFIED** — Supabase project is healthy and contains Harness data, but no isolated backup/restore drill has been completed.
+
+No paid model/provider calls, new paid database, new hosted infrastructure or production secret rotation were enabled. The portfolio now has current code deployed across all five active Render APIs and a v2-compatible Studio/Gateway deployment pair, but remains **not production-accepted** until the positive authenticated journeys, fresh telemetry, restore drill, QuoteSense deployment policy, GitHub release governance and Studio CI runner are resolved.
