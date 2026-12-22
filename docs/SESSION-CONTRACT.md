@@ -9,6 +9,7 @@ This contract describes the deployed Studio proxy flow for QuoteSense and FlowPi
 - The Gateway stores the provider credential encrypted in its own session store.
 - The Studio creates a short-lived, single-use, project-scoped `portfolio_llm_handoff` code. This code is not a reusable Gateway JWT.
 - The workspace identity is derived from a verified Supabase Auth user UUID (or a still-valid legacy access-key record ID during migration). The Studio signs that ID with a short-lived HMAC assertion for Gateway session creation. The Gateway derives the stable owner scope from that signed identity.
+- The Studio signs the verified workspace client UUID with a timestamp and a fresh nonce using the `studio-workspace-v2` HMAC contract. The nonce is sent only in the server-to-server `X-Studio-Workspace-Nonce` header; it is never exposed to browser code. Gateway consumes each v2 nonce atomically before creating a session or exchanging a handoff. Legacy v1 assertions remain temporarily accepted during the coordinated rollout and must be retired after the deployed Worker is confirmed to emit v2.
 
 ## Launch and exchange
 
