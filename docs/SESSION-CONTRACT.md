@@ -61,7 +61,7 @@ Session exchange and revocation reject cross-origin requests. Session-bearing re
 The Studio routes are a closed application proxy, not a general URL forwarder. Upstream origins are resolved from server-only Worker configuration and constrained to approved HTTPS hostnames. Each project has an explicit route/method allowlist, bounded request/response handling, redirect rejection and safe response headers. Client-supplied host, port, arbitrary path or tenant-owner scope cannot override the server configuration.
 
 The current allowlists expose:
-- QuoteSense: health reads and `POST /api/v1/analyses`;
+- QuoteSense: health reads, `POST /api/v1/analyses`, and the streaming `POST /api/v1/analyses/stream` route. The streaming route preserves the upstream SSE body and remains project-session authenticated;
 - FlowPilot: workflow/approval reads, run list/create/read, and explicit pause/resume/stop/approval actions (run creation may include the validated `Idempotency-Key` header);
 - Engineering Assurance: GET-only health, quality and aggregate application summary.
 
