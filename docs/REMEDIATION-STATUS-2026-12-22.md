@@ -207,3 +207,17 @@ Additional read-only checks against Supabase project `dmickfhrogvmpzigxwqn` conf
 - The application event table contains 43 rows across three projects; latest timestamp remains 28 November 2026. This is persistence evidence for historical producer events, not fresh post-deployment telemetry acceptance.
 
 Do not enable RLS blindly on this service-owner schema: that could break the API's intended direct database access. First establish the actual Render database role, canonical migration owner and schema exposure contract. Reassess policies if application code changes to use Supabase `anon`/`authenticated` APIs or if the `harness` schema is added to PostgREST's exposed schemas.
+
+## Live Harness API and ingestion boundary probes — 22 December 2026
+
+Additional read-only/live checks after the current Render deployment:
+
+- `GET /ready` returned HTTP 200 with `{"status":"ready","database":"ok"}`.
+- `GET /api/ai-quality/runtime?limit=100` returned HTTP 200 and 11 historical evaluation events/aggregates. The newest stored runtime evaluation was still dated 28 November 2026.
+- `GET /api/application-summary` returned HTTP 200 and 32 summarized events (12 EvidenceFlow, 14 QuoteSense, 6 FlowPilot). This summary intentionally represents its selected run-event categories; the underlying `harness.application_events` table has 43 rows across three projects, including other event types.
+- Unauthenticated `POST /api/application-events` probes for `evidenceflow`, `quotesense` and `flowpilot` each returned HTTP 401 `missing project ingest token`. The probe used only synthetic metadata and did not write rows.
+- Render key-name inspection confirms `HARNESS_EVIDENCEFLOW_INGEST_TOKEN`, `HARNESS_QUOTESENSE_INGEST_TOKEN`, and `HARNESS_FLOWPILOT_INGEST_TOKEN` are present on the Harness service, and `EVALUATION_HARNESS_INGEST_TOKEN` is present on each producer service. Secret values are deliberately not returned by the Render connector, so matching/equality cannot be independently asserted here.
+
+The Harness code calls `init_db()` during application startup. On PostgreSQL it creates the configured schema (default `harness`), creates missing tables and applies additive column changes by inspecting `information_schema`. Supabase's migration registry was empty, so the deployed schema is currently managed by this application-startup DDL path rather than a recorded Supabase migration history. Before the next destructive or non-additive schema change, establish a canonical versioned migration path and keep the startup DDL compatible with rolling deployments.
+
+These checks prove API readiness and that the ingest route rejects unauthenticated writes. They do not prove the three private token values match, that a producer can successfully send a new event, or that dashboard data hydrates in an authenticated browser.
