@@ -44,7 +44,7 @@ All changes were committed directly to `main`. No paid model/provider calls or n
 
 ## GitHub CI evidence
 
-| Repository | Current `main` SHA | Result |
+| Repository | Code SHA exercised by CI | Result |
 |---|---|---|
 | Evaluation Harness | `31f46cdd87175b59e62f6ea5af96fb504acb223a` | [CI passed](https://github.com/AsaifAli/ai-engineering-evaluation-harness/actions/runs/50878193140); 79 tests and deterministic replay evaluation passed |
 | FlowPilot | `5f4ea63f691471745c374c61553b37d4a76e05e3` | [CI passed](https://github.com/AsaifAli/AI-Automation-Command-Center/actions/runs/50972644884); 260 passed, 6 warnings; Ruff, workflow evaluation, compile, Compose validation and image build passed |
