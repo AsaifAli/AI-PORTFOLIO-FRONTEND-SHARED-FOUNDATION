@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { createRoot } from "react-dom/client";
 import { createApiClient } from "@portfolio/api-client";
 import { bootstrapSession, revokeSession, type SessionMetadata } from "@portfolio/session";
-import { AppHeader, Button, EmptyState, Field, MetricCard, Notice, PageHeader, Panel, StatusChip } from "@portfolio/ui";
+import { AppHeader, Badge, Button, EmptyState, Field, MetricCard, Notice, PageHeader, Panel, StatusChip } from "@portfolio/ui";
 import "@portfolio/ui/styles.css";
 import { initializeSharedAppTheme } from "@portfolio/ui/theme";
 import { buildRunCanvasActivity, buildRunCanvasSteps, buildRunCanvasSummary, type RunEvent } from "./run-canvas-model";
@@ -217,7 +217,11 @@ function ApprovalQueue({ approvals, reviewNotes, setReviewNotes, onDecide, onIns
         </div>
         <div className="approval-run-ref"><small>Run {item.run_id.slice(0, 12)}</small><Button variant="quiet" onClick={() => onInspect(item)}>Inspect run ↗</Button></div>
         {isContent ? <>
-          <div className="approval-progress"><span>{approved} approved</span><span>{rejected} rejected</span><span>{pending} pending</span></div>
+          <div className="approval-progress" aria-label="Approval breakdown">
+            <Badge tone={approved > 0 ? "good" : "neutral"}>{approved} approved</Badge>
+            <Badge tone={rejected > 0 ? "bad" : "neutral"}>{rejected} rejected</Badge>
+            <Badge tone={pending > 0 ? "warn" : "neutral"}>{pending} pending</Badge>
+          </div>
           {items.map((draft, index) => {
             const status = String(draft.approval_status || "pending");
             const key = item.run_id + ":" + index;

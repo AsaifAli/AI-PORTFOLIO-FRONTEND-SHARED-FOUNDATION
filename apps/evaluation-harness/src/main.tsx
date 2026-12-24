@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Panel, StatusChip } from "@portfolio/ui";
+import { Badge, Panel, StatusChip } from "@portfolio/ui";
 import { loadDashboardSnapshot, loadExperimentComparison, type DashboardSnapshot } from "./api";
 import { filterRuntimeMetricSources } from "./dashboard-data.mjs";
 import type { EvaluationMetricValue, EvaluationProjectSlug, ExperimentComparison, RuntimeEvaluation } from "./dashboard-data.mjs";
@@ -101,7 +101,7 @@ function ApplicationCard({
         <div className="score-meta">
           <span>{replay?.cases ?? 0} synthetic cases</span>
           <span>{replay?.gateFailureCount ?? 0} gate failures</span>
-          <span>Dataset {replay?.datasetVersion ?? "—"}</span>
+          <Badge tone="accent">Dataset {replay?.datasetVersion ?? "—"}</Badge>
         </div>
       </div>
 
