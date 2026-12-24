@@ -6,7 +6,9 @@
   "exports": {
     ".": "./src/index.tsx",
     "./styles.css": "./src/styles.css",
-    "./theme": "./src/theme.ts"
+    "./theme": "./src/theme.ts",
+    "./tokens": "./src/tokens.ts",
+    "./motion": "./src/motion.ts"
   },
   "peerDependencies": {
     "react": "^19.1.1"

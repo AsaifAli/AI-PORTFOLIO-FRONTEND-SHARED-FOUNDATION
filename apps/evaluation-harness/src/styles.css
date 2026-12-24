@@ -945,3 +945,20 @@ body {
 }
 :root[data-theme="light"] .runtime-project-heading,
 :root[data-theme="light"] .runtime-project-event { border-color: rgba(57,83,111,.1); }
+
+
+/* Engineering Assurance Obsidian Intelligence Telemetry refinement */
+.evaluation-app .kpi strong,
+.evaluation-app .score-block strong,
+.evaluation-app .metric-tile strong,
+.evaluation-app .activity-strip strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.evaluation-app .kpi {
+  border-color: var(--border, var(--line));
+}
+
+.evaluation-app .application-card {
+  border-radius: 16px !important;
+}

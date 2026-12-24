@@ -426,3 +426,27 @@
 @media(prefers-reduced-motion:reduce) {
   .field-evidence-item { scroll-behavior: auto; }
 }
+
+
+/* QuoteSense Obsidian Intelligence Procurement Cockpit refinement */
+.app-quotesense .data-table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface-raised);
+  border-bottom: 1px solid var(--border-strong);
+  letter-spacing: 0.11em;
+}
+
+.app-quotesense .data-table td {
+  font-variant-numeric: tabular-nums;
+}
+
+.app-quotesense .leader-card {
+  border-left: 3px solid var(--accent);
+}
+
+.app-quotesense .quote-record:hover,
+.app-quotesense .risk-item:hover {
+  border-color: var(--accent-border);
+}

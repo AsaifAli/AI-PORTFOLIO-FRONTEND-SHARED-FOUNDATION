@@ -80,3 +80,19 @@
 .run-canvas-activity-item strong{font-size:9px;font-weight:550;color:var(--text)}
 .run-canvas-activity-item time{font-size:8px;color:var(--faint);text-align:right}
 @media(max-width:600px){.operations-header-actions{align-items:flex-end;flex-direction:column;gap:5px}.run-history-filters{grid-template-columns:1fr}.run-canvas-summary{grid-template-columns:1fr 1fr}.run-canvas-summary>div:last-child{grid-column:span 2}}
+
+
+/* FlowPilot Obsidian Intelligence Workflow Operations refinement */
+.app-flowpilot .run-canvas-summary strong,
+.app-flowpilot .approval-queue-summary strong,
+.app-flowpilot .run-meta strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.app-flowpilot .approval-card {
+  border-left: 3px solid var(--amber);
+}
+
+.app-flowpilot .run-canvas {
+  background: linear-gradient(155deg, rgba(102, 217, 204, 0.055), rgba(255, 255, 255, 0.01) 65%), var(--surface);
+}
