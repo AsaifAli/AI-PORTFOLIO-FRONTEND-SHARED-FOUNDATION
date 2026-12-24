@@ -1,4 +1,4 @@
-import { Panel, StatusChip, Notice, Button } from "@portfolio/ui";
+import { Badge, DataBar, Panel, StatusChip, Notice, Button } from "@portfolio/ui";
 import {
   asRecords,
   getAnalysisView,
@@ -105,11 +105,31 @@ export function ProcurementComparison({
               <small>Lowest quoted total · {comparison.currency || "shared currency"}</small>
               <strong>{comparison.lowestPriceSupplier || "Supplier identified"}</strong>
             </div>
-            <strong className="comparison-lowest-price">{displayAmount(comparison.lowestPrice, comparison.currency)}</strong>
+            <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+              <Badge tone="good">Comparable currency</Badge>
+              <strong className="comparison-lowest-price">{displayAmount(comparison.lowestPrice, comparison.currency)}</strong>
+            </div>
           </div>
         ) : (
           <Notice tone="warning">{comparison.comparabilityReason} Quote totals are shown, but the application does not convert currencies or rank unlike currencies by price.</Notice>
         )}
+        {suppliers.some((s) => scoreNumber(s.score) !== null) ? (
+          <div style={{ display: "grid", gap: "10px", margin: "14px 0 16px" }} aria-label="Supplier deterministic score distribution">
+            {suppliers.map((supplier, index) => {
+              const score = scoreNumber(supplier.score);
+              if (score === null) return null;
+              return (
+                <DataBar
+                  key={`bar-${String(supplier.supplier)}-${index}`}
+                  label={String(supplier.supplier || `Supplier ${index + 1}`)}
+                  value={score}
+                  max={100}
+                  displayValue={`${score.toFixed(1)} / 100`}
+                />
+              );
+            })}
+          </div>
+        ) : null}
         <div className="comparison-table-scroll">
           <table className="data-table comparison-matrix">
             <thead><tr>

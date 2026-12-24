@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { obsidianTokens } from "../src/tokens.ts";
 import { computePointerTilt, staggerDelay } from "../src/motion.ts";
+
+const uiRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 test("obsidianTokens defines typed Obsidian Intelligence color, motion, and product themes", () => {
   assert.equal(obsidianTokens.color.obsidian, "#080a0e");
@@ -28,4 +33,11 @@ test("motion helpers clamp stagger delays and pointer tilt cleanly", () => {
 
   const corner = computePointerTilt(100, 0, { left: 0, top: 0, width: 100, height: 100 }, 6);
   assert.deepEqual(corner, { rotateX: 6, rotateY: 6 });
+});
+
+test("packages/ui exports accessible Link, Select, Popover, and Reveal primitives", async () => {
+  const source = await readFile(resolve(uiRoot, "src", "index.tsx"), "utf8");
+  for (const symbol of ["export function Link(", "export function Select(", "export function Popover(", "export function Reveal("]) {
+    assert.ok(source.includes(symbol), `Missing exported primitive: ${symbol}`);
+  }
 });

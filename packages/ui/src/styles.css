@@ -874,3 +874,99 @@ body {
   padding-top: 14px;
   border-top: 1px solid var(--border);
 }
+
+/* Obsidian Intelligence surface, tabular-nums, and new shared primitives */
+:root {
+  --bg: #080a0e;
+  --surface: #0e1218;
+  --surface-raised: #151a23;
+  --surface-soft: #0b0e14;
+  --text: #f3eee4;
+  --muted: #a19c91;
+  --faint: #716d64;
+  --border: rgba(243, 238, 228, 0.1);
+  --border-strong: rgba(243, 238, 228, 0.18);
+  --shadow: 0 18px 48px rgba(0, 0, 0, 0.34);
+}
+
+:root[data-theme="light"] {
+  --bg: #f5f1e9;
+  --surface: #ffffff;
+  --surface-raised: #faf7f1;
+  --surface-soft: #efeae0;
+  --text: #12161f;
+  --muted: #555c68;
+  --faint: #787f8b;
+  --border: rgba(18, 22, 31, 0.12);
+  --border-strong: rgba(18, 22, 31, 0.22);
+}
+
+.metric strong,
+.data-table td,
+.ui-databar-head strong,
+.ui-kv-row strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-link {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  transition: border-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
+}
+
+.ui-link:hover {
+  border-bottom-color: var(--accent);
+}
+
+.ui-select-wrap {
+  position: relative;
+  display: block;
+}
+
+.ui-select {
+  appearance: none;
+  padding-right: 34px;
+  cursor: pointer;
+}
+
+.ui-select-chevron {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.ui-popover {
+  position: relative;
+  display: inline-block;
+}
+
+.ui-popover-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 45;
+  min-width: 240px;
+  max-width: min(360px, 88vw);
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-raised);
+  color: var(--text);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.44);
+}
+
+.ui-reveal {
+  animation: rise-in var(--motion-base) var(--ease-out) both;
+}
+
+.ui-reveal-reduced {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}

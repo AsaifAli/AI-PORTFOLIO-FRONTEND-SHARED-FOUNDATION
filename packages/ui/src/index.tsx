@@ -1,5 +1,5 @@
-import { useEffect, useId } from "react";
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react";
 
 export { obsidianTokens, type ObsidianTokens, type ProductThemeKey } from "./tokens";
 export {
@@ -12,6 +12,7 @@ export {
   staggerDelay,
   usePrefersReducedMotion,
 } from "./motion";
+import { staggerDelay, usePrefersReducedMotion } from "./motion";
 
 export function ProductShell({ children, product }: { children: ReactNode; product: string }) {
   return <div className={`app app-${product}`}>{children}</div>;
@@ -431,5 +432,124 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
       {children}
       {hint ? <small>{hint}</small> : null}
     </label>
+  );
+}
+
+export function Link({
+  href,
+  children,
+  className = "",
+  target,
+  rel,
+  ...props
+}: AnchorHTMLAttributes<HTMLAnchorElement>) {
+  const safeRel = target === "_blank" ? rel || "noopener noreferrer" : rel;
+  return (
+    <a href={href} target={target} rel={safeRel} className={`ui-link ${className}`.trim()} {...props}>
+      {children}
+    </a>
+  );
+}
+
+export function Select({
+  label,
+  hint,
+  options,
+  className = "",
+  ...props
+}: SelectHTMLAttributes<HTMLSelectElement> & {
+  label?: string;
+  hint?: string;
+  options: Array<{ value: string; label: string; disabled?: boolean }>;
+}) {
+  const selectEl = (
+    <span className="ui-select-wrap">
+      <select className={`control ui-select ${className}`.trim()} {...props}>
+        {options.map((opt) => (
+          <option key={opt.value} value={opt.value} disabled={opt.disabled}>
+            {opt.label}
+          </option>
+        ))}
+      </select>
+      <span className="ui-select-chevron" aria-hidden="true">▾</span>
+    </span>
+  );
+
+  if (!label) return selectEl;
+  return (
+    <Field label={label} hint={hint}>
+      {selectEl}
+    </Field>
+  );
+}
+
+export function Popover({
+  triggerLabel,
+  children,
+  className = "",
+}: {
+  triggerLabel: string;
+  children: ReactNode;
+  className?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const panelId = useId();
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    const onPointerDown = (event: MouseEvent) => {
+      if (rootRef.current && !rootRef.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("mousedown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("mousedown", onPointerDown);
+    };
+  }, [open]);
+
+  return (
+    <div ref={rootRef} className={`ui-popover ${className}`.trim()}>
+      <button
+        type="button"
+        className="btn secondary"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((prev) => !prev)}
+      >
+        {triggerLabel}
+      </button>
+      {open ? (
+        <div id={panelId} className="ui-popover-panel" role="region" aria-label={triggerLabel}>
+          {children}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+export function Reveal({
+  children,
+  index = 0,
+  className = "",
+}: {
+  children: ReactNode;
+  index?: number;
+  className?: string;
+}) {
+  const reduced = usePrefersReducedMotion();
+  return (
+    <div
+      className={`${reduced ? "ui-reveal-reduced" : "ui-reveal"} ${className}`.trim()}
+      style={reduced ? undefined : { animationDelay: staggerDelay(index) }}
+    >
+      {children}
+    </div>
   );
 }
