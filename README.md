@@ -1,6 +1,6 @@
 # AI Portfolio Frontend Foundation
 
-Shared React + TypeScript + Vite foundation for the active AI Engineering Studio product workspaces.
+Shared React + TypeScript + Vite foundation for the active AI Engineering Studio (AI Solutions Agency) product workspaces.
 
 ## Active workspace applications
 
